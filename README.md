@@ -1,59 +1,23 @@
-# TrabajoClaro
+# Evaluación de TrabajoClaro (Unidad 3)
 
-Seguimiento de trabajos y pagos para trabajadores independientes y sus clientes.
+Evidencia de cada apartado del informe `docs/Alarcon_Gonzalez-Trabajo Unidad 3.pdf`.
 
-Trabajo grupal de Interacción Humano Computador, Ingeniería en Informática, Universidad Mayor.
-
-**Integrantes:** Martina Alarcón y Nancy González
-
-- **Unidad 2:** Modelos conceptuales, interfaces y prototipo navegable.
-- **Unidad 3:** Evaluación de usabilidad, experiencia de usuario y accesibilidad, y rediseño a partir de evidencia.
-
-## Enlaces
-
-- Prototipo publicado: https://trabajoclaro-git-main-npgp.vercel.app/
-- Informes:
-
-## Organización del repositorio
-
-| Carpeta o archivo | Contenido |
+| Apartado del informe | Archivo o carpeta |
 | --- | --- |
-| `index.html` | Prototipo vigente: versión rediseñada en la Unidad 3, con las correcciones de accesibilidad. |
-| `versiones/unidad2/index.html` | Prototipo de la Unidad 2, usado en la evaluación heurística. Se conserva para comparar. |
-| `docs/` | Informes de las Unidades 2 y 3 en PDF. |
-| `evaluacion/` | Planificación, evaluación heurística, prueba con usuarios, métricas, accesibilidad, análisis, priorización y rediseño. |
+| 1. Planificación | [`01_planificacion.md`](01_planificacion.md) |
+| 2. Evaluación heurística | [`02_evaluacion_heuristica.md`](02_evaluacion_heuristica.md) |
+| 3. Prueba con usuarios | [`03_prueba_usuarios/`](03_prueba_usuarios/) |
+| 4. Métricas | [`04_metricas/`](04_metricas/) |
+| 5. Accesibilidad | [`05_accesibilidad/`](05_accesibilidad/accesibilidad.md) |
+| 6 y 7. Análisis y priorización | [`06_analisis_y_priorizacion.md`](06_analisis_y_priorizacion.md) |
+| 8. Rediseño | [`07_rediseno.md`](07_rediseno.md) |
+| Capturas | [`capturas/unidad2/`](capturas/unidad2/) y [`capturas/rediseno/`](capturas/rediseno/) |
 
-## Prototipo
+## Versiones evaluadas
 
-Cada versión es un solo archivo HTML, sin dependencias. Para probarla sin internet, descarga el archivo y ábrelo en el navegador.
+- **Evaluación heurística:** `../versiones/unidad2/index.html`.
+- **Accesibilidad y rediseño:** versión rediseñada, corregida y publicada como `../index.html`.
 
-### Qué permite hacer // Versión actual 
+## Escala de severidad (Nielsen, 1994)
 
-- Ver un resumen con trabajos activos, solicitudes pendientes y saldo total.
-- Buscar y filtrar trabajos: todos, esperando respuesta y con saldo.
-- Crear un trabajo y enviar la propuesta al cliente.
-- Cambiar entre la vista del trabajador y la del cliente. Es una simulación: ambas se usan en el mismo dispositivo.
-- Aceptar o rechazar acuerdos y adicionales, con un diálogo de confirmación que muestra cómo queda el saldo.
-- Registrar pagos parciales. Se bloquean los montos mayores al saldo y las fechas futuras, y el último pago se puede deshacer.
-- Marcar el avance (acordado, en curso, entregado) por separado del pago.
-- Ver «Pago vencido» cuando la fecha de pago pasó y queda saldo.
-- Consultar la actividad y exportar o importar un respaldo en JSON.
-
-### Reglas de cálculo
-
-- Total confirmado = monto base aceptado + adicionales aceptados
-- Saldo = total confirmado − pagos registrados
-- Un adicional pendiente no suma al total.
-
-Los datos se guardan en el navegador (localStorage). Fuera del alcance: inicio de sesión, pagos reales y mensajería.
-
-## Cambios de la Unidad 3
-
-| Cambio | Origen |
-| --- | --- |
-| Diálogo de confirmación al aceptar o rechazar, avanzar y restablecer | Evaluación heurística (control y libertad) y ejercicio de usuarios |
-| Saldo si aceptas / si rechazas antes de decidir un adicional | Ejercicio de usuarios (duda sobre el adicional) |
-| Saldo, total y pagado separados del avance | Ejercicio de usuarios (entrega ≠ pago) |
-| «Pago vencido» y validación de fechas | Evaluación heurística (visibilidad y prevención de errores) |
-| Filtro «Esperando al cliente» en la vista trabajador | Evaluación heurística (consistencia) |
-| Diálogo accesible con teclado, «Deshacer» sin límite de tiempo, contraste corregido | Evaluación de accesibilidad |
+0 sin problema · 1 cosmético · 2 menor · 3 importante · 4 crítico
