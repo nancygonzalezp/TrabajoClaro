@@ -1,15 +1,8 @@
 # Evidencia de las sesiones
 
-Guardar aquí, por participante (`P1/`, `P2/`…):
+**No se realizaron sesiones con personas reales.** Los dos ejercicios del informe usan perfiles simulados y están documentados en [`../ejercicio_simulado.md`](../ejercicio_simulado.md).
 
-- Capturas o fotos de la sesión, sin rostros ni datos personales.
-- Notas de la observadora escaneadas o transcritas.
-- Hoja SEQ/SUS escaneada (o sus respuestas en la planilla).
-
-No subir consentimientos firmados con nombre ni grabaciones con voz: guardarlos fuera del repositorio y dejar aquí solo un registro como el siguiente.
-
-| Participante | Fecha | Modalidad | Consentimiento | Grabación |
+| Código | Tipo | Versión evaluada | Consentimiento | Grabación |
 | --- | --- | --- | --- | --- |
-| P1 | | | ☐ | ☐ |
-| P2 | | | ☐ | ☐ |
-| P3 | | | ☐ | ☐ |
+| P1 a P5 | Perfil simulado (ejercicio 3.1) | Anterior al rediseño | No aplica | No aplica |
+| S1 a S3 | Perfil simulado (ejercicio 3.2) | Rediseñada | No aplica | No aplica |
