@@ -1,481 +1,66 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TrabajoClaro · Prototipo</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b3b"><title>TrabajoClaro · Gestión de trabajos</title>
 <style>
-  :root{
-    --tinta:#222; --suave:#666; --borde:#bbb; --fondo:#f6f6f6; --blanco:#fff;
-    --principal:#2b2b2b; --pend:#fff3cd; --pend-borde:#c9a227;
-    --ok:#e3f1e5; --ok-borde:#4b8a55; --error:#b3261e; --radio:10px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;color:var(--tinta);background:#ddd;line-height:1.4}
-  .app{max-width:420px;min-height:100vh;margin:0 auto;background:var(--fondo);display:flex;flex-direction:column;position:relative}
-  header{background:var(--blanco);border-bottom:1px solid #ddd;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
-  header .marca{font-weight:700;font-size:17px}
-  header select{font-size:14px;padding:5px 8px;border:1px solid #999;border-radius:16px;background:#fff}
-  .aviso{font-size:12.5px;color:var(--suave);font-style:italic;text-align:center;padding:6px 14px;background:#ececec}
-  main{flex:1;padding:14px 14px 150px}
-  h1{font-size:22px;margin-bottom:10px}
-  h2{font-size:19px;margin-bottom:8px}
-  .volver{background:none;border:none;font-size:15px;color:var(--tinta);cursor:pointer;padding:4px 0;margin-bottom:6px}
-  .filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-  .chip{font-size:13.5px;border:1px solid #999;border-radius:16px;padding:6px 11px;background:#fff;cursor:pointer}
-  .chip[aria-pressed="true"]{background:var(--principal);color:#fff;border-color:var(--principal)}
-  .tarjeta{background:var(--blanco);border:1.5px solid var(--borde);border-radius:var(--radio);padding:12px;margin-bottom:10px}
-  button.tarjeta{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
-  button.tarjeta:hover{border-color:#777}
-  .titulo{font-weight:600;font-size:16px}
-  .sub{font-size:13.5px;color:var(--suave);margin-top:2px}
-  .etiquetas{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
-  .et{font-size:12.5px;border:1px solid #999;background:#eee;border-radius:5px;padding:2px 7px}
-  .et.pend{background:var(--pend);border-color:var(--pend-borde)}
-  .et.ok{background:var(--ok);border-color:var(--ok-borde)}
-  .et.no{background:#f3e0de;border-color:#b98580}
-  .fila{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:5px 0;border-bottom:1px dashed #ddd}
-  .fila:last-child{border-bottom:none}
-  .monto{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .lbl{font-size:12px;color:var(--suave);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
-  .saldo{text-align:center}
-  .saldo .cifra{font-size:30px;font-weight:700}
-  .pendiente{background:var(--pend);border:1.5px dashed var(--pend-borde)}
-  .tabs{display:flex;gap:3px;margin-bottom:10px;overflow-x:auto}
-  .tabs button{flex:1;font-size:13px;padding:7px 4px;border:none;border-radius:6px;background:#e4e4e4;cursor:pointer;white-space:nowrap}
-  .tabs button[aria-selected="true"]{background:var(--principal);color:#fff}
-  .acciones{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:linear-gradient(transparent,var(--fondo) 18%);padding:18px 14px 14px;display:flex;flex-direction:column;gap:8px;z-index:4}
-  .btn{display:block;width:100%;font:inherit;font-size:15.5px;font-weight:600;border-radius:9px;padding:12px;cursor:pointer;border:1.5px solid var(--principal)}
-  .btn.pri{background:var(--principal);color:#fff}
-  .btn.sec{background:#fff;color:var(--principal)}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  .btn:focus-visible,.chip:focus-visible,.tabs button:focus-visible,button.tarjeta:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
-  .btn.peq{font-size:14px;padding:8px;margin-top:8px}
-  .duo{display:flex;gap:8px}
-  form label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-  form input,form textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid #999;border-radius:7px;background:#fff}
-  form textarea{min-height:70px;resize:vertical}
-  form input[aria-invalid="true"],form textarea[aria-invalid="true"]{border-color:var(--error)}
-  .err{color:var(--error);font-size:13px;margin-top:4px}
-  .ayuda{font-size:13px;color:var(--suave);margin-top:4px}
-  .vacio{text-align:center;color:var(--suave);padding:30px 10px}
-  .historial li{list-style:none;font-size:14px;padding:7px 0;border-bottom:1px solid #e3e3e3}
-  .historial time{display:block;font-size:12px;color:var(--suave)}
-  .pasos{display:flex;gap:4px;margin:6px 0 4px}
-  .pasos span{flex:1;text-align:center;font-size:12.5px;padding:4px 0;border-bottom:4px solid #ccc;color:#888}
-  .pasos span.hecho{border-color:var(--principal);color:var(--tinta);font-weight:600}
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;width:calc(100% - 28px);max-width:392px;background:#222;color:#fff;font-size:14.5px;border-radius:8px;padding:11px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center;z-index:10}
-  .toast button{background:none;border:none;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;white-space:nowrap}
-  .reset{display:block;margin:20px auto 0;background:none;border:none;color:var(--suave);text-decoration:underline;font-size:13px;cursor:pointer}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-</style>
-</head>
-<body>
-<div class="app">
-  <header>
-    <span class="marca">TrabajoClaro</span>
-    <label class="sr" for="rol">Cambiar vista</label>
-    <select id="rol" aria-label="Vista simulada">
-      <option value="trabajador">Vista: Trabajador</option>
-      <option value="cliente">Vista: Cliente</option>
-    </select>
-  </header>
-  <p class="aviso">Simulación: ambas personas usan el mismo dispositivo.</p>
-  <main id="main"></main>
-  <div class="acciones" id="acciones"></div>
-  <div id="toast" aria-live="polite"></div>
-</div>
-
+:root{--ink:#172b3a;--muted:#5b6b77;--line:#e1e8ec;--paper:#f4f7f8;--white:#fff;--navy:#142b3b;--navy2:#203f52;--teal:#14756b;--teal-soft:#e2f4f1;--gold:#b7791f;--gold-soft:#fff4db;--red:#b54747;--red-soft:#fff0ef;--green:#287a54;--green-soft:#e7f5ec;--blue-soft:#eaf2fb;--shadow:0 12px 35px rgba(19,43,59,.08);--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b45309;outline-offset:3px}.sidebar :focus-visible,.toast :focus-visible,.balance-card :focus-visible{outline-color:#f2c063}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.info-card h2{margin:0 0 13px;font-size:14px}.toast .toast-close{color:#fff;text-decoration:none;font-size:15px;margin-left:10px}button:disabled{opacity:.5;cursor:not-allowed}.shell{min-height:100vh;display:grid;grid-template-columns:248px 1fr}.sidebar{background:var(--navy);color:#fff;padding:26px 17px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;gap:11px;align-items:center;padding:0 8px}.brand-mark{width:40px;height:40px;border-radius:13px;background:#d9f3ed;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:21px}.brand strong{display:block;font-size:18px;letter-spacing:-.4px}.brand small{color:#b8c9d2;font-size:11px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#8fa7b5;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#c7d4db;text-align:left;padding:11px 12px;border-radius:11px;display:flex;gap:12px;align-items:center;font-weight:600}.nav button:hover,.nav button.active{background:#29485a;color:#fff}.nav .ico{width:21px;text-align:center;font-size:17px}.side-bottom{margin-top:auto;border-top:1px solid #365365;padding:18px 9px 0;color:#b9c9d1;font-size:12px}.side-bottom strong{display:block;color:#fff;font-size:13px;margin-bottom:4px}.main-wrap{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,48px);position:sticky;top:0;z-index:5}.crumb{font-size:13px;color:var(--muted)}.crumb strong{color:var(--ink)}.top-actions{display:flex;gap:10px;align-items:center}.role-select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink)}.avatar{width:36px;height:36px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:800}.content{max-width:1320px;margin:auto;padding:34px clamp(18px,4vw,48px) 70px}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:25px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal);margin-bottom:7px}.page-head h1{font-size:clamp(27px,3vw,36px);line-height:1.12;letter-spacing:-1.2px;margin:0}.page-head p{color:var(--muted);margin:8px 0 0}.btn{border:1px solid transparent;border-radius:11px;padding:11px 16px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.16s}.btn-primary{background:var(--teal);color:white;box-shadow:0 5px 12px #14756b26}.btn-primary:hover{background:#10665e;transform:translateY(-1px)}.btn-dark{background:var(--navy);color:#fff}.btn-light{background:#fff;border-color:var(--line);color:var(--ink)}.btn-danger{background:var(--red-soft);color:var(--red);border-color:#f2d4d1}.btn-sm{padding:8px 11px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 3px 14px #172b3a08}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:700}.stat-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--blue-soft);font-size:17px}.stat strong{display:block;font-size:27px;letter-spacing:-.8px;margin-top:10px}.stat small{color:var(--muted);font-size:11px}.grid-main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.85fr);gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 3px 14px #172b3a06}.panel-head{padding:19px 20px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-head h2{margin:0;font-size:16px}.panel-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.panel-body{padding:0 20px 20px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.search{position:relative;flex:1;min-width:180px}.search input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 36px;background:#fbfcfd}.search span{position:absolute;left:12px;top:8px;color:#82919b}.filter{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;color:var(--muted);font-size:13px}.filter.active{background:var(--navy);color:#fff;border-color:var(--navy)}.job-list{display:grid;gap:10px}.job{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;transition:.15s}.job:hover{border-color:#9abdb8;box-shadow:0 5px 16px #172b3a0b;transform:translateY(-1px)}.job-title{font-weight:800;font-size:14px}.job-meta{color:var(--muted);font-size:12px;margin-top:3px}.job-right{text-align:right}.job-right strong{display:block;font-size:15px}.job-right small{color:var(--muted);font-size:11px}.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.pill{display:inline-flex;align-items:center;gap:5px;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:800;letter-spacing:.1px;background:#eef2f4;color:#566875}.pill.pending{background:var(--gold-soft);color:#8a5b0a}.pill.ok{background:var(--green-soft);color:var(--green)}.pill.alert{background:var(--red-soft);color:var(--red)}.side-stack{display:grid;gap:15px;align-content:start}.callout{background:var(--navy);color:#fff;border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}.callout:after{content:"";position:absolute;width:150px;height:150px;border:1px solid #ffffff20;border-radius:50%;right:-48px;top:-60px;box-shadow:0 0 0 22px #ffffff08,0 0 0 44px #ffffff06}.callout small{color:#b9cbd4;font-weight:700}.callout strong{font-size:27px;display:block;margin:6px 0}.callout p{color:#c6d4db;font-size:12px;margin:0;max-width:220px}.callout .btn{margin-top:16px;background:#d9f3ed;color:var(--navy);position:relative;z-index:1}.activity{list-style:none;padding:0;margin:0}.activity li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #edf1f3;font-size:12px}.activity li:last-child{border:0}.dot{width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:5px;flex:none}.activity time{display:block;color:var(--muted);font-size:10px;margin-top:2px}.empty{text-align:center;padding:30px 12px;color:var(--muted);font-size:13px}.hidden{display:none!important}
+/* detail and forms */
+.back{border:0;background:transparent;color:var(--muted);font-weight:700;padding:0;margin-bottom:17px}.detail-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:18px}.detail-head h1{font-size:29px;letter-spacing:-.8px;margin:0}.detail-head p{color:var(--muted);margin:5px 0}.detail-actions{display:flex;gap:8px;flex-wrap:wrap}.detail-summary{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:11px;margin-bottom:17px}.balance-card,.mini-card{border-radius:15px;padding:17px;background:#fff;border:1px solid var(--line)}.balance-card{background:var(--navy);color:#fff}.balance-card small{color:#bfd0d8;font-size:11px;font-weight:700}.balance-card strong{display:block;font-size:29px;letter-spacing:-1px;margin:4px 0}.balance-card span{font-size:11px;color:#c5d4db}.mini-card small{display:block;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px}.mini-card strong{display:block;font-size:20px;margin-top:8px}.progress{height:7px;border-radius:20px;background:#e8eef0;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:var(--teal);border-radius:20px}.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow:auto;margin-bottom:16px}.tabs button{white-space:nowrap;border:0;background:transparent;padding:12px 14px;color:var(--muted);font-weight:750;border-bottom:3px solid transparent}.tabs button[aria-selected=true]{color:var(--teal);border-bottom-color:var(--teal)}.tab-panel{min-height:180px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}.info-card{border:1px solid var(--line);border-radius:14px;padding:17px;background:#fff}.info-card h3{margin:0 0 13px;font-size:14px}.info-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #edf1f3;font-size:13px}.info-row:last-child{border:0}.info-row span:first-child{color:var(--muted)}.info-row strong{text-align:right}.form-card{max-width:720px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:23px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}.field{margin-bottom:14px}.field.full{grid-column:1/-1}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;border:1px solid #d6e0e5;border-radius:10px;padding:11px 12px;background:#fbfcfd;color:var(--ink)}.field textarea{min-height:90px;resize:vertical}.field .hint{font-size:11px;color:var(--muted);margin-top:5px}.field .error{font-size:11px;color:var(--red);margin-top:5px}.field [aria-invalid=true]{border-color:var(--red)}.form-actions{display:flex;gap:9px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:17px;margin-top:4px}.stepper{display:flex;gap:8px;margin:12px 0}.step{flex:1;text-align:center;padding:10px 6px;border-radius:10px;background:#f0f4f5;color:var(--muted);font-size:11px;font-weight:800}.step.done{background:var(--teal-soft);color:var(--teal)}.history{list-style:none;margin:0;padding:0}.history li{display:grid;grid-template-columns:95px 15px 1fr;gap:10px;padding:10px 0}.history time{font-size:11px;color:var(--muted)}.history .line{position:relative;display:flex;justify-content:center}.history .line:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:5px}.history .line:after{content:"";position:absolute;top:17px;bottom:-10px;width:1px;background:var(--line)}.history li:last-child .line:after{display:none}.history p{margin:0;font-size:13px}.notice{padding:12px 14px;border-radius:11px;background:var(--blue-soft);color:#35536e;font-size:12px;margin-bottom:13px}.modal-backdrop{position:fixed;inset:0;background:#0c1d29a8;display:grid;place-items:center;padding:18px;z-index:30}.modal{background:#fff;border-radius:18px;padding:23px;width:min(100%,440px);box-shadow:0 25px 80px #0004}.modal h2{font-size:19px;margin:0 0 8px}.modal p{font-size:13px;color:var(--muted);margin:0 0 18px}.modal-actions{display:flex;justify-content:flex-end;gap:8px}.toast{position:fixed;right:22px;bottom:22px;background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;box-shadow:var(--shadow);z-index:40;max-width:min(420px,calc(100% - 32px));font-size:13px}.toast button{background:none;border:0;color:#a8e4da;text-decoration:underline;font-weight:800;margin-left:12px}.mobile-brand{display:none}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.detail-summary{grid-template-columns:repeat(2,1fr)}.balance-card{grid-column:span 2}}
+@media(max-width:760px){.shell{display:block}.sidebar{display:none}.mobile-brand{display:flex;align-items:center;gap:8px;font-weight:850}.mobile-brand .brand-mark{width:32px;height:32px}.topbar{height:62px;padding:0 16px}.crumb{display:none}.content{padding:24px 15px 95px}.page-head{align-items:flex-start;flex-direction:column}.page-head .btn{width:100%}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.stat-top{font-size:10px}.grid-main{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr}.detail-head{display:block}.detail-actions{margin-top:13px}.detail-actions .btn{flex:1}.detail-summary{gap:8px}.balance-card,.mini-card{padding:13px}.mini-card strong{font-size:17px}.two-col{grid-template-columns:1fr}.form-card{padding:17px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.job{padding:12px}.job-right strong{font-size:13px}.tabs button{padding:11px 10px}.toast{right:12px;left:12px;top:70px;bottom:auto;max-width:none}.role-select{max-width:155px;padding:8px;font-size:12px}}
+@media(max-width:390px){.avatar{display:none}.role-select{max-width:140px}.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:20px}.detail-summary{grid-template-columns:1fr 1fr}.balance-card strong{font-size:24px}.job{grid-template-columns:1fr}.job-right{text-align:left}.detail-actions{display:grid;grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style></head>
+<body><div class="shell">
+<aside class="sidebar" aria-label="Menú de la aplicación"><div class="brand"><div class="brand-mark">T</div><div><strong>TrabajoClaro</strong><small>GESTIÓN SIMPLE, TRABAJO CLARO</small></div></div><div><div class="nav-label">Espacio de trabajo</div><nav class="nav" aria-label="Navegación principal"><button class="active" data-page="home"><span class="ico">▦</span>Resumen</button><button data-page="jobs"><span class="ico">▤</span>Mis trabajos</button><button data-page="activity"><span class="ico">◷</span>Actividad</button></nav></div><div class="side-bottom"><strong>Tu trabajo, más ordenado.</strong>Controla acuerdos, avances y pagos desde un solo lugar.<br><br><span>Prototipo demostrativo · Datos guardados en este navegador</span></div></aside>
+<div class="main-wrap"><header class="topbar"><div class="mobile-brand"><div class="brand-mark">T</div>TrabajoClaro</div><div class="crumb">Espacio de trabajo / <strong id="crumb">Resumen</strong></div><div class="top-actions"><label class="sr" for="role">Vista de usuario</label><select id="role" class="role-select" aria-label="Cambiar vista"><option value="trabajador">Vista trabajador</option><option value="cliente">Vista cliente</option></select><div class="avatar" aria-hidden="true">LP</div></div></header><main class="content" id="app" tabindex="-1"></main></div></div>
+<div id="modal-root"></div><div id="toast-root" aria-live="polite" aria-atomic="true"></div>
 <script>
-/* ================== Datos y persistencia ================== */
-const CLAVE = "trabajoclaro-v1";
-const hoy = () => new Date().toISOString().slice(0, 10);
-const uid = () => Math.random().toString(36).slice(2, 9);
-
-function datosEjemplo() {
-  return [
-    { id: "t1", cliente: "Paula R.", titulo: "Reparación de cañería – cocina", alcance: "Cambio de sifón y llave de paso bajo el lavaplatos.",
-      monto: 80000, vence: "2026-11-30", acuerdo: "aceptado", avance: "en curso",
-      adicionales: [{ id: "a1", desc: "Reemplazo de flexible", motivo: "El flexible actual está dañado.", monto: 15000, estado: "pendiente" }],
-      pagos: [{ id: "p1", monto: 20000, fecha: "2026-11-12", nota: "Anticipo en efectivo" }],
-      historial: [
-        { fecha: "2026-11-10", texto: "Propuesta creada por $80.000." },
-        { fecha: "2026-11-12", texto: "Cliente aceptó el acuerdo." },
-        { fecha: "2026-11-12", texto: "Pago registrado: $20.000 (Anticipo en efectivo)." },
-        { fecha: "2026-11-13", texto: "Avance: En curso." },
-        { fecha: "2026-11-14", texto: "Adicional propuesto: Reemplazo de flexible (+$15.000)." }] },
-    { id: "t2", cliente: "Carla S.", titulo: "Instalación de lámpara – comedor", alcance: "Instalar lámpara colgante y revisar conexión existente.",
-      monto: 30000, vence: "2026-12-05", acuerdo: "pendiente", avance: "acordado", adicionales: [], pagos: [],
-      historial: [{ fecha: "2026-11-16", texto: "Propuesta creada por $30.000." }] },
-    { id: "t3", cliente: "Jorge M.", titulo: "Cambio de enchufes – living", alcance: "Cambio de 4 enchufes dobles.",
-      monto: 45000, vence: "2026-11-22", acuerdo: "aceptado", avance: "entregado", adicionales: [],
-      pagos: [{ id: "p2", monto: 20000, fecha: "2026-11-05", nota: "Transferencia" }],
-      historial: [
-        { fecha: "2026-11-03", texto: "Propuesta creada por $45.000." },
-        { fecha: "2026-11-03", texto: "Cliente aceptó el acuerdo." },
-        { fecha: "2026-11-05", texto: "Pago registrado: $20.000 (Transferencia)." },
-        { fecha: "2026-11-08", texto: "Avance: Entregado." }] },
-    { id: "t4", cliente: "Ana T.", titulo: "Pintura de reja", alcance: "Lijado y dos manos de esmalte en reja exterior.",
-      monto: 50000, vence: "2026-11-01", acuerdo: "aceptado", avance: "entregado", adicionales: [],
-      pagos: [{ id: "p3", monto: 50000, fecha: "2026-10-30", nota: "" }],
-      historial: [
-        { fecha: "2026-10-25", texto: "Propuesta creada por $50.000." },
-        { fecha: "2026-10-25", texto: "Cliente aceptó el acuerdo." },
-        { fecha: "2026-10-29", texto: "Avance: Entregado." },
-        { fecha: "2026-10-30", texto: "Pago registrado: $50.000." }] }
-  ];
-}
-
-function cargar() {
-  try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (Array.isArray(d)) return d; } catch (e) {}
-  return datosEjemplo();
-}
-function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(trabajos)); } catch (e) {} }
-
-let trabajos = cargar();
-const estado = { rol: "trabajador", vista: "lista", id: null, pestana: "acuerdo", filtro: "todos" };
-let deshacer = null, temporizador = null;
-
-/* ================== Reglas de negocio ================== */
-const pesos = n => "$" + Number(n).toLocaleString("es-CL");
-const fechaCL = f => { const [a, m, d] = f.split("-"); return `${d}/${m}/${a}`; };
-const totalConfirmado = t => t.acuerdo === "aceptado"
-  ? t.monto + t.adicionales.filter(a => a.estado === "aceptado").reduce((s, a) => s + a.monto, 0) : 0;
-const pagado = t => t.pagos.reduce((s, p) => s + p.monto, 0);
-const saldo = t => totalConfirmado(t) - pagado(t);
-const requiereRespuesta = t => t.acuerdo === "pendiente" || t.adicionales.some(a => a.estado === "pendiente");
-const porCobrar = t => t.acuerdo === "aceptado" && saldo(t) > 0;
-const buscar = id => trabajos.find(t => t.id === id);
-const evento = (t, texto) => t.historial.push({ fecha: hoy(), texto });
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-function leerMonto(txt) {
-  const limpio = String(txt).replace(/[$.\s]/g, "");
-  if (!/^\d+$/.test(limpio)) return null;
-  const n = parseInt(limpio, 10);
-  return n > 0 ? n : null;
-}
-
-/* ================== Componentes ================== */
-function etiquetasDe(t) {
-  const e = [];
-  if (t.acuerdo === "pendiente") e.push(['pend', "Acuerdo pendiente"]);
-  else if (t.acuerdo === "rechazado") e.push(['no', "Acuerdo rechazado"]);
-  else {
-    const av = { "acordado": "Acordado", "en curso": "En curso", "entregado": "Entregado" }[t.avance];
-    e.push([t.avance === "entregado" ? "ok" : "", av]);
-    if (t.adicionales.some(a => a.estado === "pendiente")) e.push(["pend", "Adicional pendiente"]);
-    e.push(saldo(t) > 0 ? ["", "Saldo por cobrar"] : ["ok", "Sin saldo"]);
-  }
-  return `<div class="etiquetas">${e.map(([c, x]) => `<span class="et ${c}">${x}</span>`).join("")}</div>`;
-}
-
-function acciones(html) { document.getElementById("acciones").innerHTML = html; }
-
-function toast(msg, conDeshacer) {
-  clearTimeout(temporizador);
-  const el = document.getElementById("toast");
-  el.innerHTML = `<div class="toast" role="status"><span>${msg}</span>${conDeshacer ? '<button id="btn-deshacer">Deshacer</button>' : ""}</div>`;
-  if (conDeshacer) document.getElementById("btn-deshacer").onclick = () => { deshacer && deshacer(); };
-  temporizador = setTimeout(() => { el.innerHTML = ""; deshacer = null; }, 6000);
-}
-
-/* ================== Pantallas ================== */
-function render() {
-  const main = document.getElementById("main");
-  if (estado.vista === "lista") vistaLista(main);
-  else if (estado.vista === "nuevo") vistaNuevo(main);
-  else if (estado.vista === "pago") vistaPago(main);
-  else if (estado.vista === "adicional") vistaAdicional(main);
-  else vistaFicha(main);
-  window.scrollTo(0, 0);
-}
-
-function vistaLista(main) {
-  const cliente = estado.rol === "cliente";
-  let lista = trabajos;
-  if (estado.filtro === "respuesta") lista = lista.filter(requiereRespuesta);
-  if (estado.filtro === "cobrar") lista = lista.filter(porCobrar);
-  const nResp = trabajos.filter(requiereRespuesta).length;
-  main.innerHTML = `
-    <h1>${cliente ? "Mis encargos" : "Mis trabajos"}</h1>
-    ${cliente && nResp ? `<p class="sub" style="margin:-4px 0 10px">Tienes <b>${nResp}</b> solicitud(es) por responder.</p>` : ""}
-    <div class="filtros" role="group" aria-label="Filtrar trabajos">
-      <button class="chip" data-f="todos" aria-pressed="${estado.filtro === "todos"}">Todos</button>
-      <button class="chip" data-f="respuesta" aria-pressed="${estado.filtro === "respuesta"}">Requieren respuesta (${nResp})</button>
-      <button class="chip" data-f="cobrar" aria-pressed="${estado.filtro === "cobrar"}">${cliente ? "Por pagar" : "Por cobrar"}</button>
-    </div>
-    ${lista.length ? lista.map(t => `
-      <button class="tarjeta" data-id="${t.id}">
-        <div class="titulo">${esc(t.titulo)}</div>
-        <div class="sub">${cliente ? "Trabajador: Luis P." : "Cliente: " + esc(t.cliente)} · Vence pago: ${fechaCL(t.vence)}</div>
-        ${etiquetasDe(t)}
-        ${t.acuerdo === "aceptado" ? `<div class="fila" style="margin-top:6px"><span>Saldo</span><span class="monto">${pesos(saldo(t))}</span></div>` : ""}
-      </button>`).join("") : `<p class="vacio">No hay trabajos en este filtro.</p>`}
-    <button class="reset" id="reset">Restablecer datos de ejemplo</button>`;
-  main.querySelectorAll(".chip").forEach(b => b.onclick = () => { estado.filtro = b.dataset.f; render(); });
-  main.querySelectorAll("button.tarjeta").forEach(b => b.onclick = () => { estado.vista = "ficha"; estado.id = b.dataset.id; estado.pestana = "acuerdo"; render(); });
-  document.getElementById("reset").onclick = () => { trabajos = datosEjemplo(); guardar(); toast("Datos de ejemplo restablecidos."); render(); };
-  acciones(cliente ? "" : `<button class="btn pri" id="btn-nuevo">+ Nuevo trabajo</button>`);
-  if (!cliente) document.getElementById("btn-nuevo").onclick = () => { estado.vista = "nuevo"; render(); };
-}
-
-function vistaNuevo(main, base) {
-  main.innerHTML = `
-    <button class="volver" id="volver">✕ Cancelar</button>
-    <h1>${base ? "Nueva propuesta" : "Nuevo trabajo"}</h1>
-    <form id="form" novalidate>
-      <label for="f-cliente">Cliente</label>
-      <input id="f-cliente" value="${base ? esc(base.cliente) : ""}" autocomplete="off">
-      <label for="f-titulo">Título del trabajo</label>
-      <input id="f-titulo" value="${base ? esc(base.titulo) : ""}" placeholder="Ej.: Reparación de cañería">
-      <label for="f-alcance">Alcance (qué incluye)</label>
-      <textarea id="f-alcance">${base ? esc(base.alcance) : ""}</textarea>
-      <label for="f-monto">Monto total</label>
-      <input id="f-monto" inputmode="numeric" placeholder="Ej.: 80000">
-      <p class="ayuda">Número entero, sin decimales.</p>
-      <label for="f-vence">Vencimiento del pago</label>
-      <input id="f-vence" type="date">
-    </form>`;
-  document.getElementById("volver").onclick = () => { estado.vista = base ? "ficha" : "lista"; render(); };
-  acciones(`<button class="btn pri" id="btn-guardar">Enviar propuesta al cliente</button>`);
-  document.getElementById("btn-guardar").onclick = () => {
-    const v = id => document.getElementById(id).value.trim();
-    const errores = {};
-    if (!v("f-cliente")) errores["f-cliente"] = "Ingresa el nombre del cliente.";
-    if (!v("f-titulo")) errores["f-titulo"] = "Ingresa un título.";
-    if (!v("f-alcance")) errores["f-alcance"] = "Describe qué incluye el trabajo.";
-    const monto = leerMonto(v("f-monto"));
-    if (!monto) errores["f-monto"] = "Ingresa un monto entero mayor que cero.";
-    if (!v("f-vence")) errores["f-vence"] = "Indica la fecha de vencimiento del pago.";
-    if (mostrarErrores(errores)) return;
-    const t = { id: uid(), cliente: v("f-cliente"), titulo: v("f-titulo"), alcance: v("f-alcance"), monto, vence: v("f-vence"),
-      acuerdo: "pendiente", avance: "acordado", adicionales: [], pagos: [], historial: [] };
-    evento(t, `Propuesta creada por ${pesos(monto)}.`);
-    trabajos.unshift(t); guardar();
-    estado.vista = "ficha"; estado.id = t.id; estado.pestana = "acuerdo";
-    toast("Propuesta enviada. Queda pendiente hasta que el cliente responda.");
-    render();
-  };
-}
-
-function mostrarErrores(errores) {
-  document.querySelectorAll(".err").forEach(e => e.remove());
-  document.querySelectorAll("[aria-invalid]").forEach(e => e.removeAttribute("aria-invalid"));
-  const ids = Object.keys(errores);
-  ids.forEach(id => {
-    const campo = document.getElementById(id);
-    campo.setAttribute("aria-invalid", "true");
-    campo.setAttribute("aria-describedby", id + "-err");
-    campo.insertAdjacentHTML("afterend", `<p class="err" id="${id}-err">⚠ ${errores[id]}</p>`);
-  });
-  if (ids.length) document.getElementById(ids[0]).focus();
-  return ids.length > 0;
-}
-
-function vistaFicha(main) {
-  const t = buscar(estado.id);
-  if (!t) { estado.vista = "lista"; return render(); }
-  const cliente = estado.rol === "cliente";
-  const pestanas = [["acuerdo", "Acuerdo"], ["adicionales", "Adicionales"], ["avance", "Avance"], ["pagos", "Pagos"], ["historial", "Historial"]];
-  const nPend = t.adicionales.filter(a => a.estado === "pendiente").length;
-  main.innerHTML = `
-    <button class="volver" id="volver">← ${cliente ? "Mis encargos" : "Mis trabajos"}</button>
-    <h2>${esc(t.titulo)}</h2>
-    <p class="sub" style="margin:-4px 0 8px">${cliente ? "Trabajador: Luis P." : "Cliente: " + esc(t.cliente)}</p>
-    ${t.acuerdo === "aceptado" ? `
-      <div class="tarjeta saldo">
-        <div class="lbl">${cliente ? "Saldo por pagar" : "Saldo por cobrar"}</div>
-        <div class="cifra">${pesos(saldo(t))}</div>
-        <div class="sub">Total confirmado ${pesos(totalConfirmado(t))} − pagos ${pesos(pagado(t))}</div>
-      </div>` : ""}
-    <div class="tabs" role="tablist">
-      ${pestanas.map(([k, n]) => `<button role="tab" data-p="${k}" aria-selected="${estado.pestana === k}">${n}${k === "adicionales" && nPend ? " •" : ""}</button>`).join("")}
-    </div>
-    <section id="panel">${panel(t, cliente)}</section>`;
-  document.getElementById("volver").onclick = () => { estado.vista = "lista"; render(); };
-  main.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { estado.pestana = b.dataset.p; render(); });
-  conectarPanel(t, cliente);
-  accionesFicha(t, cliente);
-}
-
-function panel(t, cliente) {
-  switch (estado.pestana) {
-    case "acuerdo": {
-      const et = { pendiente: ['pend', "Esperando respuesta del cliente"], aceptado: ["ok", "✓ Aceptado por el cliente"], rechazado: ["no", "✕ Rechazado por el cliente"] }[t.acuerdo];
-      return `<div class="tarjeta ${t.acuerdo === "pendiente" ? "pendiente" : ""}">
-        <div class="lbl">Acuerdo base</div>
-        <div class="fila"><span>${esc(t.alcance)}</span><span class="monto">${pesos(t.monto)}</span></div>
-        <div class="fila"><span>Vencimiento del pago</span><span>${fechaCL(t.vence)}</span></div>
-        <div class="etiquetas"><span class="et ${et[0]}">${et[1]}</span></div>
-        ${t.acuerdo === "pendiente" && cliente ? `<p class="sub" style="margin-top:8px">Si aceptas, el saldo por pagar será ${pesos(t.monto)}.</p>
-          <div class="duo"><button class="btn pri peq" data-acc="aceptar-acuerdo">Aceptar</button><button class="btn sec peq" data-acc="rechazar-acuerdo">Rechazar</button></div>` : ""}
-        ${t.acuerdo === "rechazado" ? `<p class="sub" style="margin-top:8px">No se habilitan avances ni pagos para este acuerdo.</p>` : ""}
-      </div>`;
-    }
-    case "adicionales":
-      if (!t.adicionales.length) return `<p class="vacio">No hay adicionales propuestos.</p>`;
-      return t.adicionales.map(a => {
-        const et = { pendiente: ['pend', "Esperando respuesta"], aceptado: ["ok", "✓ Aceptado"], rechazado: ["no", "✕ Rechazado"] }[a.estado];
-        const total = totalConfirmado(t), pag = pagado(t);
-        return `<div class="tarjeta ${a.estado === "pendiente" ? "pendiente" : ""}">
-          <div class="lbl">Adicional</div>
-          <div class="fila"><span><b>${esc(a.desc)}</b>${a.motivo ? `<br><span class="sub">Motivo: ${esc(a.motivo)}</span>` : ""}</span><span class="monto">+${pesos(a.monto)}</span></div>
-          <div class="etiquetas"><span class="et ${et[0]}">${et[1]}</span></div>
-          ${a.estado === "pendiente" ? (cliente ? `
-            <div class="fila" style="margin-top:6px"><span>Saldo si aceptas</span><span class="monto">${pesos(total + a.monto - pag)}</span></div>
-            <div class="fila"><span>Saldo si rechazas</span><span class="monto">${pesos(total - pag)}</span></div>
-            <div class="duo"><button class="btn pri peq" data-acc="aceptar-ad" data-ad="${a.id}">Aceptar adicional</button><button class="btn sec peq" data-acc="rechazar-ad" data-ad="${a.id}">Rechazar</button></div>`
-            : `<p class="sub" style="margin-top:6px">No suma al total hasta que el cliente acepte.</p>`) : ""}
-        </div>`;
-      }).join("");
-    case "avance": {
-      if (t.acuerdo !== "aceptado") return `<p class="vacio">El avance se habilita cuando el cliente acepta el acuerdo.</p>`;
-      const orden = ["acordado", "en curso", "entregado"], i = orden.indexOf(t.avance);
-      const sig = { "acordado": ["en curso", "Marcar en curso"], "en curso": ["entregado", "Marcar entregado"] }[t.avance];
-      return `<div class="tarjeta">
-        <div class="lbl">Estado del trabajo</div>
-        <div class="pasos">${["Acordado", "En curso", "Entregado"].map((n, k) => `<span class="${k <= i ? "hecho" : ""}">${n}</span>`).join("")}</div>
-        <p class="sub">El avance es independiente del pago: un trabajo entregado puede seguir con saldo pendiente.</p>
-        ${sig && !cliente ? `<button class="btn sec peq" data-acc="avance" data-sig="${sig[0]}">${sig[1]}</button>` : ""}
-      </div>`;
-    }
-    case "pagos":
-      if (t.acuerdo !== "aceptado") return `<p class="vacio">Los pagos se habilitan cuando el cliente acepta el acuerdo.</p>`;
-      return `<div class="tarjeta">
-        <div class="lbl">Pagos registrados</div>
-        ${t.pagos.length ? t.pagos.map(p => `<div class="fila"><span>${fechaCL(p.fecha)}${p.nota ? " · " + esc(p.nota) : ""}</span><span class="monto">${pesos(p.monto)}</span></div>`).join("") : `<p class="sub">Aún no hay pagos registrados.</p>`}
-        <p class="sub" style="margin-top:8px">Un pago registrado declara que se recibió dinero; no es un comprobante bancario.</p>
-      </div>`;
-    case "historial":
-      return `<ul class="historial">${[...t.historial].reverse().map(h => `<li><time>${fechaCL(h.fecha)}</time>${esc(h.texto)}</li>`).join("")}</ul>`;
-  }
-}
-
-function conectarPanel(t, cliente) {
-  document.querySelectorAll("#panel [data-acc]").forEach(b => b.onclick = () => {
-    const acc = b.dataset.acc;
-    if (acc === "aceptar-acuerdo") { t.acuerdo = "aceptado"; evento(t, "Cliente aceptó el acuerdo."); toast("Acuerdo aceptado. Saldo por pagar: " + pesos(saldo(t)) + "."); }
-    if (acc === "rechazar-acuerdo") { t.acuerdo = "rechazado"; evento(t, "Cliente rechazó el acuerdo."); toast("Acuerdo rechazado."); }
-    if (acc === "aceptar-ad" || acc === "rechazar-ad") {
-      const a = t.adicionales.find(x => x.id === b.dataset.ad);
-      a.estado = acc === "aceptar-ad" ? "aceptado" : "rechazado";
-      evento(t, `Cliente ${a.estado === "aceptado" ? "aceptó" : "rechazó"} el adicional: ${a.desc} (${pesos(a.monto)}).`);
-      toast(a.estado === "aceptado" ? `Adicional aceptado. Nuevo saldo: ${pesos(saldo(t))}.` : `Adicional rechazado. El saldo se mantiene en ${pesos(saldo(t))}.`);
-    }
-    if (acc === "avance") {
-      t.avance = b.dataset.sig;
-      evento(t, "Avance: " + (t.avance === "en curso" ? "En curso." : "Entregado."));
-      toast(t.avance === "entregado" && saldo(t) > 0 ? `Trabajo entregado. Aún queda saldo por cobrar: ${pesos(saldo(t))}.` : "Avance actualizado.");
-    }
-    guardar(); render();
-  });
-}
-
-function accionesFicha(t, cliente) {
-  if (cliente) {
-    const pend = t.acuerdo === "pendiente" || t.adicionales.some(a => a.estado === "pendiente");
-    acciones(pend && !["acuerdo", "adicionales"].includes(estado.pestana)
-      ? `<button class="btn pri" id="ir-resp">Ver solicitud por responder</button>` : "");
-    const b = document.getElementById("ir-resp");
-    if (b) b.onclick = () => { estado.pestana = t.acuerdo === "pendiente" ? "acuerdo" : "adicionales"; render(); };
-    return;
-  }
-  if (t.acuerdo === "rechazado") {
-    acciones(`<button class="btn pri" id="nueva-prop">Crear nueva propuesta</button>`);
-    document.getElementById("nueva-prop").onclick = () => { estado.vista = "nuevo"; vistaNuevo(document.getElementById("main"), t); };
-    return;
-  }
-  if (t.acuerdo === "pendiente") { acciones(""); return; }
-  acciones(`
-    <button class="btn pri" id="btn-pago" ${saldo(t) <= 0 ? "disabled" : ""}>${saldo(t) <= 0 ? "Sin saldo por cobrar" : "Registrar pago"}</button>
-    ${t.avance !== "entregado" ? `<button class="btn sec" id="btn-ad">Proponer adicional</button>` : ""}`);
-  const bp = document.getElementById("btn-pago"), ba = document.getElementById("btn-ad");
-  if (bp) bp.onclick = () => { estado.vista = "pago"; render(); };
-  if (ba) ba.onclick = () => { estado.vista = "adicional"; render(); };
-}
-
-function vistaPago(main) {
-  const t = buscar(estado.id), s = saldo(t);
-  main.innerHTML = `
-    <button class="volver" id="volver">✕ Cancelar</button>
-    <h1>Registrar pago</h1>
-    <p class="sub">${esc(t.titulo)} · Saldo actual <b>${pesos(s)}</b></p>
-    <form id="form" novalidate>
-      <label for="p-monto">Monto recibido</label>
-      <input id="p-monto" inputmode="numeric" placeholder="Ej.: 20000">
-      <label for="p-fecha">Fecha</label>
-      <input id="p-fecha" type="date" value="${hoy()}">
-      <label for="p-nota">Nota (opcional)</label>
-      <input id="p-nota" placeholder="Ej.: Transferencia">
-      <p class="ayuda">Este registro declara que recibiste el dinero; no es un comprobante bancario.</p>
-    </form>`;
-  document.getElementById("volver").onclick = () => { estado.vista = "ficha"; render(); };
-  acciones(`<button class="btn pri" id="btn-guardar">Guardar pago</button>`);
-  document.getElementById("btn-guardar").onclick = () => {
-    const txt = document.getElementById("p-monto").value.trim(), fecha = document.getElementById("p-fecha").value;
-    const monto = leerMonto(txt), errores = {};
-    if (!monto) errores["p-monto"] = "Ingresa un monto entero mayor que cero.";
-    else if (monto > s) errores["p-monto"] = `El monto supera el saldo (${pesos(s)}). Revisa la cifra.`;
-    if (!fecha) errores["p-fecha"] = "Indica la fecha del pago.";
-    if (mostrarErrores(errores)) return;
-    const nota = document.getElementById("p-nota").value.trim();
-    const p = { id: uid(), monto, fecha, nota };
-    t.pagos.push(p);
-    evento(t, `Pago registrado: ${pesos(monto)}${nota ? " (" + nota + ")" : ""}.`);
-    guardar();
-    deshacer = () => {
-      t.pagos = t.pagos.filter(x => x.id !== p.id);
-      t.historial.pop();
-      guardar(); deshacer = null; toast("Pago deshecho. Saldo: " + pesos(saldo(t)) + "."); render();
-    };
-    estado.vista = "ficha"; estado.pestana = "pagos";
-    render();
-    toast(`✓ Pago de ${pesos(monto)} registrado. Nuevo saldo: ${pesos(saldo(t))}.`, true);
-  };
-}
-
-function vistaAdicional(main) {
-  const t = buscar(estado.id);
-  main.innerHTML = `
-    <button class="volver" id="volver">✕ Cancelar</button>
-    <h1>Proponer adicional</h1>
-    <p class="sub">${esc(t.titulo)}</p>
-    <form id="form" novalidate>
-      <label for="a-desc">¿Qué trabajo adicional se necesita?</label>
-      <input id="a-desc" placeholder="Ej.: Reemplazo de flexible">
-      <label for="a-motivo">Motivo (opcional)</label>
-      <input id="a-motivo" placeholder="Ej.: El flexible actual está dañado">
-      <label for="a-monto">Costo adicional</label>
-      <input id="a-monto" inputmode="numeric" placeholder="Ej.: 15000">
-      <p class="ayuda">El costo quedará pendiente y no sumará al total hasta que el cliente lo acepte.</p>
-    </form>`;
-  document.getElementById("volver").onclick = () => { estado.vista = "ficha"; render(); };
-  acciones(`<button class="btn pri" id="btn-guardar">Enviar al cliente</button>`);
-  document.getElementById("btn-guardar").onclick = () => {
-    const desc = document.getElementById("a-desc").value.trim();
-    const monto = leerMonto(document.getElementById("a-monto").value), errores = {};
-    if (!desc) errores["a-desc"] = "Describe el trabajo adicional.";
-    if (!monto) errores["a-monto"] = "Ingresa un monto entero mayor que cero.";
-    if (mostrarErrores(errores)) return;
-    const a = { id: uid(), desc, motivo: document.getElementById("a-motivo").value.trim(), monto, estado: "pendiente" };
-    t.adicionales.push(a);
-    evento(t, `Adicional propuesto: ${desc} (+${pesos(monto)}).`);
-    guardar();
-    estado.vista = "ficha"; estado.pestana = "adicionales";
-    render();
-    toast(`Adicional enviado. El saldo se mantiene en ${pesos(saldo(t))} hasta que el cliente responda.`);
-  };
-}
-
-/* ================== Inicio ================== */
-document.getElementById("rol").onchange = e => {
-  estado.rol = e.target.value;
-  if (["nuevo", "pago", "adicional"].includes(estado.vista)) estado.vista = estado.id ? "ficha" : "lista";
-  toast(estado.rol === "cliente" ? "Ahora ves la aplicación como el cliente." : "Ahora ves la aplicación como el trabajador.");
-  render();
-};
-render();
-</script>
-</body>
-</html>
+(()=>{'use strict';
+const KEY='trabajoclaro-v1';const $=s=>document.querySelector(s);const money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Number(n)||0);const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};const fmtDate=s=>{if(!s)return 'Sin fecha';const [y,m,d]=s.split('-');return `${d}/${m}/${y}`};const uid=()=>Math.random().toString(36).slice(2,10);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function samples(){return [
+{id:'t1',cliente:'Paula R.',titulo:'Reparación de cañería – cocina',alcance:'Cambio de sifón y llave de paso bajo el lavaplatos.',monto:80000,vence:'2026-12-18',acuerdo:'aceptado',avance:'en curso',adicionales:[{id:'a1',desc:'Reemplazo de flexible',motivo:'El flexible actual está dañado.',monto:15000,estado:'pendiente'}],pagos:[{id:'p1',monto:20000,fecha:'2026-12-02',nota:'Anticipo en efectivo'}],historial:[{fecha:'2026-11-28',texto:'Propuesta creada por $80.000.'},{fecha:'2026-11-29',texto:'Cliente aceptó el acuerdo.'},{fecha:'2026-12-02',texto:'Pago registrado: $20.000 (Anticipo en efectivo).'},{fecha:'2026-12-03',texto:'Avance: En curso.'},{fecha:'2026-12-04',texto:'Adicional propuesto: Reemplazo de flexible (+$15.000).'}]},
+{id:'t2',cliente:'Carla S.',titulo:'Instalación de lámpara – comedor',alcance:'Instalar lámpara colgante y revisar conexión existente.',monto:30000,vence:'2026-12-20',acuerdo:'pendiente',avance:'acordado',adicionales:[],pagos:[],historial:[{fecha:'2026-12-06',texto:'Propuesta creada por $30.000.'}]},
+{id:'t3',cliente:'Jorge M.',titulo:'Cambio de enchufes – living',alcance:'Cambio de 4 enchufes dobles.',monto:45000,vence:'2026-12-12',acuerdo:'aceptado',avance:'entregado',adicionales:[],pagos:[{id:'p2',monto:20000,fecha:'2026-12-05',nota:'Transferencia'}],historial:[{fecha:'2026-12-01',texto:'Propuesta creada por $45.000.'},{fecha:'2026-12-01',texto:'Cliente aceptó el acuerdo.'},{fecha:'2026-12-05',texto:'Pago registrado: $20.000 (Transferencia).'},{fecha:'2026-12-07',texto:'Avance: Entregado.'}]},
+{id:'t4',cliente:'Ana T.',titulo:'Pintura de reja',alcance:'Lijado y dos manos de esmalte en reja exterior.',monto:50000,vence:'2026-12-02',acuerdo:'aceptado',avance:'entregado',adicionales:[],pagos:[{id:'p3',monto:50000,fecha:'2026-11-30',nota:'Efectivo'}],historial:[{fecha:'2026-11-25',texto:'Propuesta creada por $50.000.'},{fecha:'2026-11-25',texto:'Cliente aceptó el acuerdo.'},{fecha:'2026-11-29',texto:'Avance: Entregado.'},{fecha:'2026-11-30',texto:'Pago registrado: $50.000.'}]}
+]}
+let jobs=load();let state={page:'home',role:'trabajador',id:null,tab:'acuerdo',filter:'todos',query:''};let toastTimer=null,undoFn=null;
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))return v.map(normalize)}catch(e){}return samples()}
+function normalize(t){return {...t,adicionales:Array.isArray(t.adicionales)?t.adicionales:[],pagos:Array.isArray(t.pagos)?t.pagos:[],historial:Array.isArray(t.historial)?t.historial:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(jobs))}catch(e){notify('No se pudo guardar. Revisa el espacio disponible del navegador.')}}
+const get=id=>jobs.find(x=>x.id===id);const total=t=>t.acuerdo==='aceptado'?Number(t.monto)+t.adicionales.filter(a=>a.estado==='aceptado').reduce((s,a)=>s+Number(a.monto),0):0;const paid=t=>t.pagos.reduce((s,p)=>s+Number(p.monto),0);const balance=t=>Math.max(0,total(t)-paid(t));const pending=t=>t.acuerdo==='pendiente'||t.adicionales.some(a=>a.estado==='pendiente');const addEvent=(t,msg)=>t.historial.push({fecha:today(),texto:msg});const overdue=t=>t.acuerdo==='aceptado'&&balance(t)>0&&t.vence&&t.vence<today();const fmtStatus=t=>(overdue(t)?'<span class="pill alert">Pago vencido</span>':'')+(t.acuerdo==='pendiente'?'<span class="pill pending">● Acuerdo pendiente</span>':t.acuerdo==='rechazado'?'<span class="pill alert">● Acuerdo rechazado</span>':`<span class="pill ${t.avance==='entregado'?'ok':''}">● ${esc(t.avance)}</span>${t.adicionales.some(a=>a.estado==='pendiente')?'<span class="pill pending">Adicional por responder</span>':''}${balance(t)>0?'<span class="pill">Saldo pendiente</span>':'<span class="pill ok">Pagado</span>'}`);
+function notify(msg,undo){clearTimeout(toastTimer);undoFn=undo||null;$('#toast-root').innerHTML=`<div class="toast" role="status">${esc(msg)}${undo?'<button id="undo">Deshacer</button><button class="toast-close" id="toast-close" aria-label="Cerrar mensaje">✕</button>':''}</div>`;if(undo){$('#undo').onclick=()=>{const f=undoFn;undoFn=null;if(f)f()};$('#toast-close').onclick=()=>{$('#toast-root').innerHTML='';undoFn=null}}else toastTimer=setTimeout(()=>{$('#toast-root').innerHTML=''},6500)}
+function confirmBox(title,desc,okLabel,callback,danger=false){const opener=document.activeElement;const close=()=>{$('#modal-root').innerHTML='';document.removeEventListener('keydown',onKey,true);if(opener&&document.body.contains(opener))opener.focus();else $('#app').focus()};const onKey=e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Tab'){const f=[$('#cancel-modal'),$('#confirm-modal')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};$('#modal-root').innerHTML=`<div class="modal-backdrop" role="presentation"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc"><h2 id="modal-title">${esc(title)}</h2><p id="modal-desc">${esc(desc)}</p><div class="modal-actions"><button class="btn btn-light" id="cancel-modal">Cancelar</button><button class="btn ${danger?'btn-danger':'btn-primary'}" id="confirm-modal">${esc(okLabel)}</button></div></section></div>`;$('#cancel-modal').onclick=close;$('#confirm-modal').onclick=()=>{$('#modal-root').innerHTML='';document.removeEventListener('keydown',onKey,true);callback()};document.addEventListener('keydown',onKey,true);$('#cancel-modal').focus()}
+function nav(page){state.page=page;state.id=null;render()}
+function render(){document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page));$('#crumb').textContent=state.page==='home'?'Resumen':state.page==='jobs'?'Mis trabajos':state.page==='activity'?'Actividad':'Detalle del trabajo';const app=$('#app');if(state.page==='home')home(app);else if(state.page==='jobs')jobsPage(app);else if(state.page==='activity')activityPage(app);else if(state.page==='detail')detailPage(app);else if(state.page==='new')formPage(app,'new');else if(state.page==='payment')formPage(app,'payment');else if(state.page==='extra')formPage(app,'extra');app.focus({preventScroll:true})}
+function head(kicker,title,desc,action=''){return `<div class="page-head"><div><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${desc}</p></div>${action}</div>`}
+function stat(label,value,sub,icon){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${value}</strong><small>${sub}</small></div>`}
+function jobCard(t){const who=state.role==='cliente'?'Trabajador: Luis P.':'Cliente: '+esc(t.cliente);return `<article class="job"><div><div class="job-title">${esc(t.titulo)}</div><div class="job-meta">${who} · Fecha de pago: ${fmtDate(t.vence)}</div><div class="pills">${fmtStatus(t)}</div></div><div class="job-right"><strong>${t.acuerdo==='aceptado'?money(balance(t)):'—'}</strong><small>${t.acuerdo==='aceptado'?'Saldo pendiente':'Monto '+money(t.monto)}</small><div style="margin-top:8px"><button class="btn btn-light btn-sm" data-open="${esc(t.id)}">Ver detalle →</button></div></div></article>`}
+function home(app){const active=jobs.filter(t=>t.acuerdo==='aceptado'&&t.avance!=='entregado').length;const needs=jobs.filter(pending).length;const due=jobs.reduce((s,t)=>s+balance(t),0);const delivered=jobs.filter(t=>t.avance==='entregado').length;const recent=jobs.flatMap(t=>t.historial.map(h=>({...h,title:t.titulo}))).sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,5);app.innerHTML=head('TU ESPACIO DE TRABAJO','Todo bajo control.','Una vista clara de tus acuerdos, avances y pagos.',state.role==='trabajador'?'<button class="btn btn-primary" id="new-job">＋ Crear trabajo</button>':'')+`<section class="stats" aria-label="Resumen de trabajos">${stat('Trabajos activos',active,'Aceptados y en proceso','◷')}${stat(state.role==='cliente'?'Por responder':'Esperando al cliente',needs,'Acuerdos o adicionales','✉')}${stat(state.role==='cliente'?'Por pagar':'Por cobrar',money(due),'Saldo total pendiente','↗')}${stat('Entregados',delivered,'Trabajos finalizados','✓')}</section><div class="grid-main"><section class="panel"><div class="panel-head"><div><h2>${state.role==='cliente'?'Tus encargos':'Trabajos recientes'}</h2><p>Accede a cada trabajo para revisar sus detalles.</p></div><button class="btn btn-light btn-sm" id="all-jobs">Ver todos →</button></div><div class="panel-body"><div class="job-list">${jobs.slice().sort((a,b)=>b.historial.at(-1)?.fecha?.localeCompare(a.historial.at(-1)?.fecha||'')||0).slice(0,4).map(jobCard).join('')||'<div class="empty">Todavía no hay trabajos registrados.</div>'}</div></div></section><aside class="side-stack" aria-label="Cobros y movimientos recientes"><div class="callout"><small>RESUMEN DE COBROS</small><strong>${money(due)}</strong><p>Este es el monto pendiente de pago en tus trabajos aceptados.</p><button class="btn" id="see-due">Revisar saldos →</button></div><section class="panel"><div class="panel-head"><div><h2>Últimos movimientos</h2><p>Lo que ha ocurrido recientemente.</p></div></div><div class="panel-body"><ul class="activity">${recent.map(h=>`<li><span class="dot"></span><div>${esc(h.texto)}<time>${fmtDate(h.fecha)} · ${esc(h.title)}</time></div></li>`).join('')||'<li>Sin movimientos.</li>'}</ul></div></section></aside></div>`;$('#new-job')?.addEventListener('click',()=>{state.page='new';render()});$('#all-jobs').onclick=()=>nav('jobs');$('#see-due').onclick=()=>{state.page='jobs';state.filter='cobrar';render()};wireOpen(app)}
+function jobsPage(app){const filtered=jobs.filter(t=>{const q=state.query.toLowerCase();const matches=!q||`${t.titulo} ${t.cliente}`.toLowerCase().includes(q);const f=state.filter==='todos'||(state.filter==='respuesta'&&pending(t))||(state.filter==='cobrar'&&balance(t)>0);return matches&&f});app.innerHTML=head('GESTIÓN','Mis trabajos','Busca, filtra y revisa cada encargo.',state.role==='trabajador'?'<button class="btn btn-primary" id="new-job">＋ Crear trabajo</button>':'')+`<section class="panel"><div class="panel-body" style="padding-top:18px"><div class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Buscar por trabajo o cliente…" value="${esc(state.query)}" aria-label="Buscar trabajos"></label><button class="filter ${state.filter==='todos'?'active':''}" data-filter="todos">Todos</button><button class="filter ${state.filter==='respuesta'?'active':''}" data-filter="respuesta">${state.role==='cliente'?'Por responder':'Esperando al cliente'}</button><button class="filter ${state.filter==='cobrar'?'active':''}" data-filter="cobrar">${state.role==='cliente'?'Por pagar':'Por cobrar'}</button></div><div class="job-list">${filtered.map(jobCard).join('')||'<div class="empty">No encontramos trabajos con esos criterios.</div>'}</div></div></section>`;$('#new-job')?.addEventListener('click',()=>{state.page='new';render()});$('#search').addEventListener('input',e=>{state.query=e.target.value;const pos=e.target.selectionStart;jobsPage(app);const el=$('#search');el.focus();el.setSelectionRange(pos,pos)});document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;render()});wireOpen(app)}
+function wireOpen(root){root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{state.id=b.dataset.open;state.page='detail';state.tab='acuerdo';render()})}
+function activityPage(app){const rows=jobs.flatMap(t=>t.historial.map(h=>({...h,title:t.titulo,id:t.id}))).sort((a,b)=>b.fecha.localeCompare(a.fecha));app.innerHTML=head('MOVIMIENTOS','Actividad reciente','Un registro cronológico de lo que ocurre en tus trabajos.')+`<section class="panel"><div class="panel-head"><div><h2>Historial general</h2><p>${rows.length} movimientos registrados</p></div></div><div class="panel-body"><ul class="history">${rows.map(h=>`<li><time>${fmtDate(h.fecha)}</time><span class="line"></span><div><p>${esc(h.texto)}</p><button class="btn btn-light btn-sm" style="margin-top:5px" data-open="${esc(h.id)}">${esc(h.title)} →</button></div></li>`).join('')||'<li class="empty">Todavía no hay actividad.</li>'}</ul></div></section>`;wireOpen(app)}
+function detailPage(app){const t=get(state.id);if(!t){nav('jobs');return}const tabs=[['acuerdo','Acuerdo'],['adicionales','Adicionales'],['avance','Avance'],['pagos','Pagos'],['historial','Historial']];const pct=total(t)?Math.min(100,Math.round(paid(t)/total(t)*100)):0;app.innerHTML=`<button class="back" id="back">← Volver a mis trabajos</button><div class="detail-head"><div><div class="eyebrow">FICHA DEL TRABAJO</div><h1>${esc(t.titulo)}</h1><p>${state.role==='cliente'?'Trabajador: Luis P.':'Cliente: '+esc(t.cliente)} · Vence ${fmtDate(t.vence)}</p><div class="pills">${fmtStatus(t)}</div></div><div class="detail-actions">${state.role==='trabajador'&&t.acuerdo==='aceptado'?`<button class="btn btn-light" id="add-extra">＋ Adicional</button><button class="btn btn-primary" id="add-payment" ${balance(t)<=0?'disabled':''}>＋ Registrar pago</button>`:''}</div></div><section class="detail-summary"><div class="balance-card"><small>${state.role==='cliente'?'SALDO POR PAGAR':'SALDO POR COBRAR'}</small><strong>${money(balance(t))}</strong><span>Total confirmado ${money(total(t))} · Pagado ${money(paid(t))}</span></div><div class="mini-card"><small>Total acordado</small><strong>${money(total(t))}</strong></div><div class="mini-card"><small>Pagado</small><strong>${money(paid(t))}</strong><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${pct}% pagado"><span style="width:${pct}%"></span></div></div><div class="mini-card"><small>Avance</small><strong style="font-size:16px;text-transform:capitalize">${esc(t.avance)}</strong><small>${pct}% del total pagado</small></div></section><div class="tabs" role="tablist" aria-label="Información del trabajo">${tabs.map(([k,n],i)=>`<button role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${state.tab===k}" tabindex="${state.tab===k?0:-1}" data-tab="${k}">${n}${k==='adicionales'&&t.adicionales.some(a=>a.estado==='pendiente')?' •':''}</button>`).join('')}</div><section class="tab-panel" role="tabpanel" id="panel-${state.tab}" aria-labelledby="tab-${state.tab}" tabindex="0">${tabContent(t,state.tab)}</section>`;
+$('#back').onclick=()=>nav('jobs');$('#add-extra')?.addEventListener('click',()=>{state.page='extra';render()});$('#add-payment')?.addEventListener('click',()=>{state.page='payment';render()});document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render();$('#tab-'+state.tab).focus()});document.querySelectorAll('[role=tab]').forEach((b,i,arr)=>b.onkeydown=e=>{let j=i;if(e.key==='ArrowRight')j=(i+1)%arr.length;else if(e.key==='ArrowLeft')j=(i-1+arr.length)%arr.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=arr.length-1;else return;e.preventDefault();state.tab=arr[j].dataset.tab;render();$('#tab-'+state.tab).focus()});wireTabActions(t)}
+function tabContent(t,tab){if(tab==='acuerdo'){const label={pendiente:'Esperando respuesta',aceptado:'Acuerdo aceptado',rechazado:'Acuerdo rechazado'}[t.acuerdo];return `<div class="two-col"><article class="info-card"><h2>Detalle del acuerdo</h2><div class="info-row"><span>Descripción</span><strong>${esc(t.alcance)}</strong></div><div class="info-row"><span>Monto base</span><strong>${money(t.monto)}</strong></div><div class="info-row"><span>Vencimiento</span><strong>${fmtDate(t.vence)}</strong></div><div class="info-row"><span>Estado</span><strong>${label}</strong></div></article><article class="info-card"><h2>Respuesta del cliente</h2>${t.acuerdo==='pendiente'&&state.role==='cliente'?`<div class="notice">Al aceptar, el monto base se incorpora al saldo del trabajo.</div><div class="detail-actions"><button class="btn btn-primary" data-action="accept-base">Aceptar acuerdo</button><button class="btn btn-danger" data-action="reject-base">Rechazar</button></div>`:t.acuerdo==='pendiente'?'<p class="empty">La propuesta está esperando la respuesta del cliente.</p>':`<p class="pills"><span class="pill ${t.acuerdo==='aceptado'?'ok':'alert'}">${label}</span></p><p style="font-size:12px;color:var(--muted)">El estado del acuerdo define si se habilitan avances y pagos.</p>`}</article></div>`}
+if(tab==='adicionales'){return `<div class="panel"><div class="panel-head"><div><h2>Trabajos adicionales</h2><p>Los adicionales solo se suman al total cuando el cliente los acepta.</p></div></div><div class="panel-body">${t.adicionales.length?t.adicionales.map(a=>`<article class="info-card" style="margin-bottom:10px"><div class="info-row"><strong>${esc(a.desc)}</strong><strong>+${money(a.monto)}</strong></div>${a.motivo?`<p style="color:var(--muted);font-size:12px">${esc(a.motivo)}</p>`:''}<div class="pills"><span class="pill ${a.estado==='pendiente'?'pending':a.estado==='aceptado'?'ok':'alert'}">${a.estado}</span></div>${a.estado==='pendiente'&&state.role==='cliente'?`<div class="notice" style="margin-top:12px">Saldo si aceptas: <b>${money(balance(t)+a.monto)}</b> · Si rechazas: <b>${money(balance(t))}</b></div><div class="detail-actions"><button class="btn btn-primary" data-action="accept-extra" data-id="${esc(a.id)}">Aceptar adicional</button><button class="btn btn-danger" data-action="reject-extra" data-id="${esc(a.id)}">Rechazar</button></div>`:''}</article>`).join(''):'<div class="empty">No hay trabajos adicionales propuestos.</div>'}</div></div>`}
+if(tab==='avance'){if(t.acuerdo!=='aceptado')return '<div class="empty">El avance estará disponible cuando se acepte el acuerdo.</div>';const steps=['acordado','en curso','entregado'];const i=steps.indexOf(t.avance);return `<article class="info-card"><h2>Progreso del trabajo</h2><div class="stepper">${['Acordado','En curso','Entregado'].map((x,k)=>`<div class="step ${k<=i?'done':''}">${k+1}. ${x}</div>`).join('')}</div><div class="notice">El avance del trabajo y los pagos son independientes. Un trabajo puede estar entregado y todavía tener saldo pendiente.</div>${state.role==='trabajador'&&i<2?`<button class="btn btn-primary" data-action="advance" data-next="${steps[i+1]}">${i===0?'Marcar como en curso':'Marcar como entregado'} →</button>`:''}</article>`}
+if(tab==='pagos'){if(t.acuerdo!=='aceptado')return '<div class="empty">Los pagos estarán disponibles cuando se acepte el acuerdo.</div>';return `<article class="info-card"><h2>Registro de pagos</h2><div class="notice">Este registro es una declaración de dinero recibido; no constituye un comprobante bancario.</div>${t.pagos.length?t.pagos.slice().reverse().map(p=>`<div class="info-row"><span>${fmtDate(p.fecha)}${p.nota?' · '+esc(p.nota):''}</span><strong>${money(p.monto)}</strong></div>`).join(''):'<p class="empty">Todavía no se registran pagos.</p>'}<div class="info-row"><span>Total pagado</span><strong>${money(paid(t))}</strong></div></article>`}
+return `<article class="info-card"><h2>Historial de este trabajo</h2><ul class="history">${t.historial.slice().reverse().map(h=>`<li><time>${fmtDate(h.fecha)}</time><span class="line"></span><p>${esc(h.texto)}</p></li>`).join('')||'<li class="empty">Sin movimientos.</li>'}</ul></article>`}
+function wireTabActions(t){document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{const a=b.dataset.action;if(a==='accept-base'||a==='reject-base'){const accept=a==='accept-base';confirmBox(accept?'¿Aceptar este acuerdo?':'¿Rechazar este acuerdo?',accept?`Se confirmará el monto base de ${money(t.monto)}.`:'El acuerdo quedará rechazado y no se habilitarán avances ni pagos.',accept?'Sí, aceptar':'Sí, rechazar',()=>{t.acuerdo=accept?'aceptado':'rechazado';addEvent(t,accept?'Cliente aceptó el acuerdo.':'Cliente rechazó el acuerdo.');save();notify(accept?'Acuerdo aceptado.':'Acuerdo rechazado.');render() },!accept)}
+if(a==='accept-extra'||a==='reject-extra'){const x=t.adicionales.find(v=>v.id===b.dataset.id);const accept=a==='accept-extra';confirmBox(accept?'¿Aceptar el adicional?':'¿Rechazar el adicional?',`${x.desc}: ${money(x.monto)}. ${accept?'El monto se sumará al total confirmado.':'El monto no se agregará al trabajo.'}`,accept?'Aceptar adicional':'Rechazar',()=>{x.estado=accept?'aceptado':'rechazado';addEvent(t,`Cliente ${accept?'aceptó':'rechazó'} el adicional: ${x.desc} (${money(x.monto)}).`);save();notify(accept?`Adicional aceptado. Nuevo saldo: ${money(balance(t))}.`:'Adicional rechazado.');render()},!accept)}
+if(a==='advance'){const next=b.dataset.next;confirmBox('Actualizar el avance',`El trabajo cambiará a “${next}”.`, 'Confirmar cambio',()=>{t.avance=next;addEvent(t,'Avance actualizado: '+next+'.');save();notify('Avance actualizado.');render()})}})}
+function formPage(app,kind){const t=get(state.id);if(kind!=='new'&&!t){nav('jobs');return}const isNew=kind==='new';const title=isNew?'Crear un nuevo trabajo':kind==='payment'?'Registrar un pago':'Proponer trabajo adicional';const intro=isNew?'Registra los datos del encargo y envía la propuesta al cliente.':kind==='payment'?'Anota el dinero recibido para mantener actualizado el saldo.':'Describe el trabajo extra y su costo. El cliente deberá aprobarlo.';app.innerHTML=`<button class="back" id="form-back">← Volver</button>${head('GESTIÓN DE TRABAJOS',title,intro)}<form class="form-card" id="work-form" novalidate><div class="form-grid">${isNew?`<div class="field"><label for="client">Nombre del cliente *</label><input id="client" required autocomplete="name" placeholder="Ej.: Paula R."></div><div class="field"><label for="title">Nombre del trabajo *</label><input id="title" required placeholder="Ej.: Reparación de cañería"></div><div class="field full"><label for="scope">Descripción del trabajo *</label><textarea id="scope" required placeholder="Explica qué incluye el servicio…"></textarea></div><div class="field"><label for="amount">Monto acordado (CLP) *</label><input id="amount" inputmode="numeric" required placeholder="Ej.: 80000"><div class="hint">Ingresa un monto entero, sin puntos ni símbolos.</div></div><div class="field"><label for="due">Fecha de pago *</label><input id="due" type="date" required value="${today()}"></div>`:kind==='payment'?`<div class="field full"><label for="job-name">Trabajo</label><input id="job-name" value="${esc(t.titulo)}" disabled></div><div class="field"><label for="job-balance">Saldo actual</label><input id="job-balance" value="${money(balance(t))}" disabled></div><div class="field"><label for="amount">Monto recibido (CLP) *</label><input id="amount" inputmode="numeric" required placeholder="Ej.: 20000"><div class="hint">No puede superar el saldo pendiente.</div></div><div class="field"><label for="date">Fecha del pago *</label><input id="date" type="date" required value="${today()}"></div><div class="field full"><label for="note">Medio o nota (opcional)</label><input id="note" placeholder="Ej.: Transferencia o efectivo"></div>`:`<div class="field full"><label for="job-name">Trabajo</label><input id="job-name" value="${esc(t.titulo)}" disabled></div><div class="field full"><label for="desc">¿Qué trabajo adicional se necesita? *</label><input id="desc" required placeholder="Ej.: Reemplazo de flexible"></div><div class="field full"><label for="reason">Motivo (opcional)</label><textarea id="reason" placeholder="Explica por qué se necesita."></textarea></div><div class="field"><label for="amount">Costo adicional (CLP) *</label><input id="amount" inputmode="numeric" required placeholder="Ej.: 15000"></div></div><div class="notice">El adicional no se suma al total ni al saldo hasta que el cliente lo acepte.</div>`}</div><div class="form-actions"><button type="button" class="btn btn-light" id="cancel-form">Cancelar</button><button class="btn btn-primary" type="submit">${isNew?'Enviar propuesta':kind==='payment'?'Guardar pago':'Enviar adicional'} →</button></div></form>`;const back=()=>{state.page=isNew?'jobs':'detail';render()};$('#form-back').onclick=back;$('#cancel-form').onclick=back;$('#work-form').onsubmit=e=>{e.preventDefault();const errors=[];const val=id=>$('#'+id)?.value.trim()||'';const amount=parseAmount(val('amount'));if(!amount)errors.push(['amount','Ingresa un monto entero mayor que cero.']);if(isNew){for(const [id,msg] of [['client','Ingresa el nombre del cliente.'],['title','Ingresa el nombre del trabajo.'],['scope','Describe qué incluye el trabajo.'],['due','Indica una fecha de pago.']])if(!val(id))errors.push([id,msg]);if(val('due')&&val('due')<today())errors.push(['due','La fecha de pago no puede ser anterior a hoy.'])}else if(kind==='payment'){if(amount>balance(t))errors.push(['amount',`El monto supera el saldo disponible (${money(balance(t))}).`]);if(!val('date'))errors.push(['date','Indica la fecha del pago.']);else if(val('date')>today())errors.push(['date','La fecha del pago no puede ser posterior a hoy.'])}else if(!val('desc'))errors.push(['desc','Describe el trabajo adicional.']);document.querySelectorAll('.error').forEach(x=>x.remove());document.querySelectorAll('[aria-invalid=true]').forEach(x=>x.removeAttribute('aria-invalid'));if(errors.length){errors.forEach(([id,msg])=>{const el=$('#'+id);el.setAttribute('aria-invalid','true');const p=document.createElement('div');p.className='error';p.id=id+'-error';p.textContent=msg;el.setAttribute('aria-describedby',p.id);el.insertAdjacentElement('afterend',p)});$('#'+errors[0][0]).focus();return}
+if(isNew){const x={id:uid(),cliente:val('client'),titulo:val('title'),alcance:val('scope'),monto:amount,vence:val('due'),acuerdo:'pendiente',avance:'acordado',adicionales:[],pagos:[],historial:[]};addEvent(x,`Propuesta creada por ${money(amount)}.`);jobs.unshift(x);state.id=x.id;state.page='detail';state.tab='acuerdo';save();notify('Propuesta creada. Queda pendiente de respuesta.');render()}
+else if(kind==='payment'){const p={id:uid(),monto:amount,fecha:val('date'),nota:val('note')};t.pagos.push(p);const paymentEvent={fecha:today(),texto:`Pago registrado: ${money(amount)}${p.nota?' ('+p.nota+')':''}.`};t.historial.push(paymentEvent);save();state.page='detail';state.tab='pagos';render();notify(`Pago registrado. Saldo restante: ${money(balance(t))}.`,()=>{t.pagos=t.pagos.filter(x=>x.id!==p.id);t.historial=t.historial.filter(h=>h!==paymentEvent);save();render();notify('Pago deshecho. Saldo actualizado.')})}
+else{const x={id:uid(),desc:val('desc'),motivo:val('reason'),monto:amount,estado:'pendiente'};t.adicionales.push(x);addEvent(t,`Adicional propuesto: ${x.desc} (+${money(amount)}).`);save();state.page='detail';state.tab='adicionales';render();notify('Adicional enviado. El saldo no cambia hasta que el cliente responda.')}}}
+function parseAmount(s){const clean=String(s).replace(/[$.\s]/g,'');if(!/^\d+$/.test(clean))return null;const n=Number(clean);return Number.isSafeInteger(n)&&n>0?n:null}
+// Navigation, role switch and backup tools
+ document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>nav(b.dataset.page));$('#role').onchange=e=>{state.role=e.target.value;state.page='home';state.id=null;render();notify(state.role==='cliente'?'Vista de cliente activada.':'Vista de trabajador activada.')};
+// Add backup controls in the footer of the activity page, without external services.
+const originalActivity=activityPage;activityPage=function(app){originalActivity(app);const panel=app.querySelector('.panel-body');const tools=document.createElement('div');tools.className='form-actions';tools.innerHTML='<button class="btn btn-light btn-sm" id="export-data">↓ Exportar respaldo</button><button class="btn btn-light btn-sm" id="import-data">↑ Importar respaldo</button><button class="btn btn-light btn-sm" id="reset-data">Restablecer ejemplos</button><input id="file-data" type="file" accept="application/json,.json" class="hidden">';panel.append(tools);$('#export-data').onclick=()=>{const blob=new Blob([JSON.stringify(jobs,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='respaldo-trabajoclaro.json';a.click();URL.revokeObjectURL(url);notify('Respaldo descargado.')};$('#import-data').onclick=()=>$('#file-data').click();$('#file-data').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data)||!data.every(x=>x&&typeof x.id==='string'&&typeof x.titulo==='string'&&Array.isArray(x.pagos)&&Array.isArray(x.adicionales)))throw Error('Formato');confirmBox('¿Importar este respaldo?','Los trabajos actuales de este navegador serán reemplazados por los del archivo.', 'Importar',()=>{jobs=data.map(normalize);save();nav('home');notify('Respaldo importado correctamente.')})}catch(err){notify('El archivo no tiene un formato de respaldo válido.')}e.target.value=''};$('#reset-data').onclick=()=>confirmBox('Restablecer datos de ejemplo','Se reemplazarán los trabajos guardados en este navegador por los datos demostrativos iniciales.','Restablecer',()=>{jobs=samples();save();nav('home');notify('Datos de ejemplo restablecidos.')},true)};
+save();render();
+})();
+</script></body></html>
